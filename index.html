@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101116">
+  <title>30SALL — 30 Second All Levels List</title>
+  <style>
+    :root {
+      --bg: #101116; --panel: #181a22; --panel2: #20232d;
+      --line: #303440; --text: #f3f4f8; --muted: #9da3b3;
+      --accent: #ff465d; --accent2: #c52d48; --green: #63d69a;
+      --yellow: #f4c66b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: radial-gradient(ellipse at 50% -20%, #28202c 0, var(--bg) 55%);
+      color: var(--text); font: 15px/1.5 Arial, Helvetica, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin: auto; }
+    header { border-bottom: 1px solid var(--line); background: #101116eF; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(12px); }
+    .nav { min-height: 76px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { font-weight: 900; font-size: 25px; letter-spacing: 1.5px; }
+    .brand span { color: var(--accent); }
+    nav { display:flex; gap:8px; flex-wrap:wrap; }
+    nav button { color: var(--muted); background:transparent; border:0; padding:10px 14px; cursor:pointer; font-weight:700; border-radius:8px; }
+    nav button.active, nav button:hover { color:white; background:var(--panel2); }
+    .hero { padding:68px 0 42px; text-align:center; }
+    .eyebrow { color:var(--accent); font-weight:800; letter-spacing:3px; font-size:11px; }
+    h1 { margin:10px 0 4px; font-size:clamp(42px, 8vw, 76px); line-height:1; letter-spacing:2px; }
+    h1 span { color:var(--accent); }
+    .subtitle { color:var(--muted); font-size:15px; }
+    .hero-line { width:70px; height:3px; background:var(--accent); margin:24px auto 0; border-radius:9px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:4px 0 32px; }
+    .stat { background:var(--panel); border:1px solid var(--line); padding:17px; border-radius:12px; text-align:center; }
+    .stat strong { display:block; font-size:25px; }
+    .stat small { color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-size:10px; }
+    .section { display:none; padding:12px 0 70px; }
+    .section.active { display:block; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:15px; margin:0 0 18px; }
+    h2 { margin:0; font-size:25px; }
+    .muted { color:var(--muted); }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    input, select, textarea {
+      width:100%; color:var(--text); background:#11131a; border:1px solid var(--line);
+      border-radius:8px; padding:12px; font:inherit; outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+    .toolbar input { flex:1; min-width:190px; }
+    .toolbar select { width:auto; min-width:155px; }
+    .table-shell { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; min-width:700px; }
+    th { text-align:left; color:var(--muted); font-size:10px; letter-spacing:1.2px; text-transform:uppercase; background:#1d2029; }
+    th, td { padding:15px 17px; border-bottom:1px solid var(--line); }
+    tbody tr:last-child td { border-bottom:0; }
+    tbody tr:hover { background:#20232d; }
+    .rank { color:var(--accent); font-weight:900; }
+    .level-name { font-weight:800; }
+    .sub { display:block; color:var(--muted); font-size:12px; }
+    .pill { display:inline-block; padding:4px 8px; border-radius:5px; font-size:10px; font-weight:800; text-transform:uppercase; background:#303440; color:#d5d9e3; }
+    .pill.verified { color:var(--green); background:#17372b; }
+    .pill.unverified { color:var(--yellow); background:#3a301b; }
+    .pill.impossible { color:#ff8c9a; background:#3b2029; }
+    .empty { padding:34px; text-align:center; color:var(--muted); }
+    .form-card, .info-card { max-width:720px; margin:0 auto; padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    label { display:block; font-size:12px; color:var(--muted); font-weight:700; margin-bottom:7px; }
+    .field { margin-bottom:15px; }
+    textarea { min-height:90px; resize:vertical; }
+    .checkline { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:13px; }
+    .checkline input { width:auto; accent-color:var(--accent); }
+    .btn { border:0; border-radius:8px; padding:12px 17px; color:white; background:var(--accent); font-weight:800; cursor:pointer; }
+    .btn:hover { background:var(--accent2); }
+    .btn.secondary { background:var(--panel2); border:1px solid var(--line); }
+    .notice { margin-top:14px; color:var(--muted); font-size:12px; }
+    .info-card { max-width:820px; }
+    .info-card li { margin:9px 0; color:#c8cbd5; }
+    footer { border-top:1px solid var(--line); color:var(--muted); text-align:center; padding:25px 0; font-size:12px; }
+    @media(max-width:650px) {
+      .nav { align-items:flex-start; flex-direction:column; padding:15px 0; gap:8px; }
+      .hero { padding:48px 0 30px; }
+      .stats { gap:7px; }
+      .stat { padding:12px 5px; }
+      .stat strong { font-size:20px; }
+      .form-grid { grid-template-columns:1fr; gap:0; }
+      .form-card { padding:17px; }
+      .section-head { align-items:flex-start; flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="30SALL home">30<span>SALL</span></a>
+    <nav aria-label="Main navigation">
+      <button class="active" data-page="list">LIST</button>
+      <button data-page="submit">SUBMIT</button>
+      <button data-page="rules">RULES</button>
+      <button data-page="about">ABOUT</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">GEOMETRY DASH COMMUNITY LIST</div>
+    <h1>30<span>SALL</span></h1>
+    <div class="subtitle">30 Second All Levels List</div>
+    <div class="hero-line"></div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><strong id="levelCount">3</strong><small>Listed levels</small></div>
+    <div class="stat"><strong>30s</strong><small>Maximum length</small></div>
+    <div class="stat"><strong>ALL</strong><small>Level types</small></div>
+  </div>
+
+  <section class="section active" id="list">
+    <div class="section-head">
+      <div><h2>The List</h2><div class="muted">Browse all accepted 30-second levels.</div></div>
+    </div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search level or creator..." aria-label="Search levels">
+      <select id="typeFilter" aria-label="Filter by type">
+        <option value="">All types</option><option>Possible</option><option>Impossible</option>
+      </select>
+      <select id="verifyFilter" aria-label="Filter by verification">
+        <option value="">All statuses</option><option>Verified</option><option>Unverified</option>
+      </select>
+    </div>
+    <div class="table-shell">
+      <table>
+        <thead><tr><th>Rank</th><th>Level</th><th>Creator</th><th>Level ID</th><th>Type</th><th>Status</th></tr></thead>
+        <tbody id="levelRows"></tbody>
+      </table>
+      <div class="empty" id="emptyState" hidden>No levels found.</div>
+    </div>
+    <p class="notice">Demo entries are placeholders. The ranking and submissions are stored only in this browser.</p>
+  </section>
+
+  <section class="section" id="submit">
+    <div class="section-head"><div><h2>Submit a Level</h2><div class="muted">Send a level for review by the 30SALL team.</div></div></div>
+    <form class="form-card" id="submitForm">
+      <div class="form-grid">
+        <div class="field"><label for="levelName">LEVEL NAME *</label><input id="levelName" required maxlength="70" placeholder="Your level name"></div>
+        <div class="field"><label for="creator">CREATOR *</label><input id="creator" required maxlength="50" placeholder="Creator username"></div>
+        <div class="field"><label for="levelId">LEVEL ID *</label><input id="levelId" required inputmode="numeric" maxlength="20" placeholder="e.g. 12345678"></div>
+        <div class="field"><label for="duration">DURATION (SECONDS) *</label><input id="duration" required type="number" min="0.1" max="30" step="0.1" placeholder="Up to 30"></div>
+        <div class="field"><label for="levelType">LEVEL TYPE *</label><select id="levelType"><option>Possible</option><option>Impossible</option></select></div>
+        <div class="field"><label for="verification">VERIFICATION STATUS *</label><select id="verification"><option>Verified</option><option>Unverified</option></select></div>
+      </div>
+      <div class="field"><label for="proof">PROOF / VIDEO LINK (OPTIONAL)</label><input id="proof" type="url" placeholder="https://..."></div>
+      <div class="field"><label for="notes">ADDITIONAL NOTES (OPTIONAL)</label><textarea id="notes" maxlength="500" placeholder="Anything reviewers should know..."></textarea></div>
+      <button class="btn" type="submit">SUBMIT LEVEL</button>
+      <div class="notice" id="formMessage" role="status">This prototype saves submissions on this device only. It does not send them to a moderator.</div>
+    </form>
+  </section>
+
+  <section class="section" id="rules">
+    <div class="section-head"><div><h2>Rules</h2><div class="muted">Submission requirements for 30SALL.</div></div></div>
+    <div class="info-card">
+      <ol>
+        <li>Levels must be 30 seconds long or shorter.</li>
+        <li>All level types are allowed, including possible and impossible levels.</li>
+        <li>Both verified and unverified levels can be submitted.</li>
+        <li>Decoration is allowed; gameplay and level length are what matter.</li>
+        <li>Every submission must include a valid Geometry Dash level ID.</li>
+        <li>Submissions are subject to review before being added to the official list.</li>
+        <li>Fake information, copied submissions, and misleading proof may be rejected.</li>
+      </ol>
+      <p class="notice">These are starter rules. You can edit them to match your final policy.</p>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="section-head"><div><h2>About 30SALL</h2><div class="muted">30 Second All Levels List</div></div></div>
+    <div class="info-card">
+      <p>30SALL is a community-driven Geometry Dash list for levels that are 30 seconds long or shorter.</p>
+      <p>Possible, impossible, verified and unverified levels can all be submitted. The goal is to collect short levels in one place.</p>
+      <p class="notice">30SALL is an unofficial community project and is not affiliated with RobTop Games.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">30SALL · 30 Second All Levels List · Unofficial Geometry Dash community project</div></footer>
+
+<script>
+  const starterLevels = [
+    { name: "Example Challenge", creator: "Creator", id: "12345678", type: "Possible", status: "Verified", duration: 18.4 },
+    { name: "Impossible Example", creator: "Creator2", id: "23456789", type: "Impossible", status: "Unverified", duration: 22.1 },
+    { name: "Short Layout", creator: "Creator3", id: "34567890", type: "Possible", status: "Unverified", duration: 29.7 }
+  ];
+
+  let levels;
+  try {
+    levels = JSON.parse(localStorage.getItem("30sall-levels")) || starterLevels;
+  } catch {
+    levels = starterLevels;
+  }
+
+  const rows = document.getElementById("levelRows");
+  const empty = document.getElementById("emptyState");
+
+  function renderLevels() {
+    const query = document.getElementById("search").value.trim().toLowerCase();
+    const type = document.getElementById("typeFilter").value;
+    const verify = document.getElementById("verifyFilter").value;
+    const filtered = levels.filter(level =>
+      (level.name.toLowerCase().includes(query) || level.creator.toLowerCase().includes(query) || level.id.includes(query)) &&
+      (!type || level.type === type) && (!verify || level.status === verify)
+    );
+    rows.innerHTML = "";
+    filtered.forEach((level) => {
+      const rank = levels.indexOf(level) + 1;
+      const tr = document.createElement("tr");
+      const cells = [
+        `<span class="rank">#${rank}</span>`,
+        `<span class="level-name">${escapeHtml(level.name)}</span><span class="sub">${Number(level.duration).toFixed(1)} seconds</span>`,
+        escapeHtml(level.creator),
+        escapeHtml(level.id),
+        `<span class="pill ${level.type === "Impossible" ? "impossible" : ""}">${escapeHtml(level.type)}</span>`,
+        `<span class="pill ${level.status === "Verified" ? "verified" : "unverified"}">${escapeHtml(level.status)}</span>`
+      ];
+      cells.forEach(value => { const td = document.createElement("td"); td.innerHTML = value; tr.appendChild(td); });
+      rows.appendChild(tr);
+    });
+    empty.hidden = filtered.length !== 0;
+    document.getElementById("levelCount").textContent = levels.length;
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[char]);
+  }
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("nav button").forEach(item => item.classList.toggle("active", item === button));
+      document.querySelectorAll(".section").forEach(section => section.classList.toggle("active", section.id === button.dataset.page));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  ["search", "typeFilter", "verifyFilter"].forEach(id =>
+    document.getElementById(id).addEventListener("input", renderLevels)
+  );
+
+  document.getElementById("submitForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const duration = Number(document.getElementById("duration").value);
+    const message = document.getElementById("formMessage");
+    if (!Number.isFinite(duration) || duration <= 0 || duration > 30) {
+      message.textContent = "The level must be longer than 0 and no longer than 30 seconds.";
+      return;
+    }
+    const level = {
+      name: document.getElementById("levelName").value.trim(),
+      creator: document.getElementById("creator").value.trim(),
+      id: document.getElementById("levelId").value.trim(),
+      duration,
+      type: document.getElementById("levelType").value,
+      status: document.getElementById("verification").value
+    };
+    if (!level.name || !level.creator || !level.id) {
+      message.textContent = "Please fill in all required fields.";
+      return;
+    }
+    levels.push(level);
+    try { localStorage.setItem("30sall-levels", JSON.stringify(levels)); }
+    catch { /* The list still works for this page session. */ }
+    event.target.reset();
+    message.textContent = "Added to this browser's demo list. It has NOT been sent to the official list.";
+    renderLevels();
+  });
+
+  renderLevels();
+</script>
+</body>
+</html>
