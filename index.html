@@ -189,7 +189,7 @@
 <script>
   // Public browser configuration. Never put a secret/service_role key here.
   const SUPABASE_URL = "https://yuxctzdbpqlatpwwllyl.supabase.co";
-  const SUPABASE_KEY = "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+  const SUPABASE_KEY = "sb_publishable_7idMUbS-XEFnU1b7NRM-iQ_Oomz9hfh";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let levels = [];
 
@@ -304,7 +304,7 @@
     message.textContent = "Submission sent! It is now pending moderator review.";
   });
 
-  if (SUPABASE_KEY === "sb_publishable_7idMUbS-XEFnU1b7NRM-iQ_Oomz9hfh") {
+  if (SUPABASE_KEY === "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE") { "sb_publishable_7idMUbS-XEFnU1b7NRM-iQ_Oomz9hfh") {
     document.getElementById("formMessage").textContent = "Setup needed: add your Supabase Publishable key in the page code.";
   } else {
     loadLevels();
