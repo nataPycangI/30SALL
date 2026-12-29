@@ -136,7 +136,7 @@
       </table>
       <div class="empty" id="emptyState" hidden>No levels found.</div>
     </div>
-    <p class="notice">Demo entries are placeholders. The ranking and submissions are stored only in this browser.</p>
+    <p class="notice">Only approved submissions appear here. New submissions are reviewed by the 30SALL team.</p>
   </section>
 
   <section class="section" id="submit">
@@ -185,19 +185,13 @@
 
 <footer><div class="wrap">30SALL · 30 Second All Levels List · Unofficial Geometry Dash community project</div></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const starterLevels = [
-    { name: "Example Challenge", creator: "Creator", id: "12345678", type: "Possible", status: "Verified", duration: 18.4 },
-    { name: "Impossible Example", creator: "Creator2", id: "23456789", type: "Impossible", status: "Unverified", duration: 22.1 },
-    { name: "Short Layout", creator: "Creator3", id: "34567890", type: "Possible", status: "Unverified", duration: 29.7 }
-  ];
-
-  let levels;
-  try {
-    levels = JSON.parse(localStorage.getItem("30sall-levels")) || starterLevels;
-  } catch {
-    levels = starterLevels;
-  }
+  // Public browser configuration. Never put a secret/service_role key here.
+  const SUPABASE_URL = "https://yuxctzdbpqlatpwwllyl.supabase.co";
+  const SUPABASE_KEY = "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let levels = [];
 
   const rows = document.getElementById("levelRows");
   const empty = document.getElementById("emptyState");
@@ -212,7 +206,7 @@
     );
     rows.innerHTML = "";
     filtered.forEach((level) => {
-      const rank = levels.indexOf(level) + 1;
+      const rank = level.position ?? (levels.indexOf(level) + 1);
       const tr = document.createElement("tr");
       const cells = [
         `<span class="rank">#${rank}</span>`,
@@ -247,7 +241,33 @@
     document.getElementById(id).addEventListener("input", renderLevels)
   );
 
-  document.getElementById("submitForm").addEventListener("submit", event => {
+  async function loadLevels() {
+    const { data, error } = await supabaseClient
+      .from("levels")
+      .select("id, level_name, level_id, creator, duration, level_type, verification_status, position")
+      .eq("status", "approved")
+      .order("position", { ascending: true, nullsFirst: false });
+
+    if (error) {
+      document.getElementById("emptyState").hidden = false;
+      document.getElementById("emptyState").textContent = "Could not load the list. Please try again later.";
+      console.error("Supabase load error:", error.message);
+      return;
+    }
+
+    levels = (data || []).map(item => ({
+      name: item.level_name,
+      creator: item.creator,
+      id: item.level_id,
+      duration: item.duration,
+      type: item.level_type,
+      status: item.verification_status,
+      position: item.position
+    }));
+    renderLevels();
+  }
+
+  document.getElementById("submitForm").addEventListener("submit", async event => {
     event.preventDefault();
     const duration = Number(document.getElementById("duration").value);
     const message = document.getElementById("formMessage");
@@ -255,25 +275,40 @@
       message.textContent = "The level must be longer than 0 and no longer than 30 seconds.";
       return;
     }
-    const level = {
-      name: document.getElementById("levelName").value.trim(),
+
+    const submission = {
+      level_name: document.getElementById("levelName").value.trim(),
       creator: document.getElementById("creator").value.trim(),
-      id: document.getElementById("levelId").value.trim(),
+      level_id: document.getElementById("levelId").value.trim(),
       duration,
-      type: document.getElementById("levelType").value,
-      status: document.getElementById("verification").value
+      level_type: document.getElementById("levelType").value,
+      verification_status: document.getElementById("verification").value,
+      video_url: document.getElementById("proof").value.trim() || null,
+      notes: document.getElementById("notes").value.trim() || null
     };
-    if (!level.name || !level.creator || !level.id) {
+
+    if (!submission.level_name || !submission.creator || !submission.level_id) {
       message.textContent = "Please fill in all required fields.";
       return;
     }
-    levels.push(level);
-    try { localStorage.setItem("30sall-levels", JSON.stringify(levels)); }
-    catch { /* The list still works for this page session. */ }
+
+    message.textContent = "Sending submission...";
+    const { error } = await supabaseClient.from("levels").insert(submission);
+    if (error) {
+      console.error("Supabase submission error:", error.message);
+      message.textContent = "Submission failed. Please check the form and try again.";
+      return;
+    }
+
     event.target.reset();
-    message.textContent = "Added to this browser's demo list. It has NOT been sent to the official list.";
-    renderLevels();
+    message.textContent = "Submission sent! It is now pending moderator review.";
   });
+
+  if (SUPABASE_KEY === "sb_publishable_7idMUbS-XEFnU1b7NRM-iQ_Oomz9hfh") {
+    document.getElementById("formMessage").textContent = "Setup needed: add your Supabase Publishable key in the page code.";
+  } else {
+    loadLevels();
+  }
 
   renderLevels();
 </script>
